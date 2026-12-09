@@ -1,0 +1,105 @@
+PRUEBA TÉCNICA FRONTEND · NIVEL FÁCIL
+Bandeja de expediciones de almacén
+Tiempo orientativo: 50 minutos
+
+Simulacro independiente inspirado en la oferta de FrontEnd Developer de
+Mecalux y en operaciones habituales de un software de gestión de almacén.
+
+CONTEXTO
+
+El equipo de operaciones necesita consultar qué expediciones están pendientes,
+listas o expedidas. Desde la misma pantalla debe poder registrar una salida.
+Ya tienes un proyecto Next.js con App Router, TypeScript, Tailwind, Button e
+Input de shadcn/ui, Zod, Jest y una API local con datos ficticios.
+
+ARRANQUE
+
+Con Node.js 20.9 o superior y Bun instalados, abre PowerShell en esta carpeta:
+
+  bun install
+  bun run dev
+
+Abre http://localhost:3000 para ver la pantalla inicial y
+http://localhost:3000/api/shipments para ver las seis expediciones de ejemplo.
+
+Comprobaciones del proyecto:
+
+  bun run typecheck
+  bun run test
+  bun run build
+
+Usa bun run test para ejecutar el script de Jest del proyecto.
+
+1. LISTADO Y ESTADOS DE LA API · 15 MIN
+
+- Carga GET /api/shipments al abrir la página.
+- Muestra una tabla con código, destino, unidades y estado. Usa los textos
+  «Pendiente», «Lista» y «Expedida» para mantener legible el estado.
+- Añade un filtro por estado con una opción «Todas» seleccionada al inicio.
+  Aplica el filtro sobre los datos cargados; cambiarlo no debe pedirlos de nuevo.
+- Muestra un mensaje adecuado durante la carga, si falla la petición y si la
+  lista o el resultado del filtro quedan vacíos. Ofrece reintentar tras un error.
+
+2. FORMULARIO DE ALTA CON ZOD · 20 MIN
+
+- Añade un formulario con destino y unidades.
+- Destino: entre 3 y 60 caracteres después de eliminar espacios exteriores.
+- Unidades: número entero de 1 a 500. Un campo vacío, un decimal y un valor
+  fuera de rango deben mostrar un error.
+- Muestra cada error junto a su campo y vincúlalo al control. Los datos
+  inválidos deben quedarse en el formulario sin ejecutar el POST.
+- Envía el alta a POST /api/shipments. Mientras se guarda, evita duplicar el
+  envío y muestra el estado. Si falla, conserva los valores y muestra un error.
+- Cuando se guarde, muestra confirmación, limpia el formulario y actualiza la
+  lista sin recargar la página. Conserva el filtro elegido: el alta queda
+  visible si el filtro actual incluye las expediciones pendientes.
+
+3. INTERFAZ Y ACCESIBILIDAD · 5 MIN
+
+- Reutiliza Button e Input de shadcn/ui. Usa Tailwind para adaptar la interfaz
+  a móvil y escritorio. A 375 px de ancho, el formulario debe poder usarse y
+  cualquier desplazamiento horizontal de la tabla debe quedar en su contenedor.
+- Asocia etiquetas a los campos, conserva un foco visible y comprueba el flujo
+  con el teclado. Identifica los estados mediante un texto legible.
+
+4. TESTS Y EXPLICACIÓN · 10 MIN
+
+- Añade dos tests con Jest y React Testing Library. Comprueba que, al elegir
+  «Lista», se muestran las expediciones listas y las otras se ocultan.
+  Después comprueba que un alta inválida indica el error y no envía POST.
+  Puedes simular fetch. Hay un test inicial de arranque.
+- Al acabar, explica en un minuto qué parte se renderiza en servidor, qué parte
+  necesita estado de cliente y cómo mantienes actualizado el listado tras el alta.
+
+CONTRATO DE LA API LOCAL
+
+GET /api/shipments -> 200
+  { "shipments": [
+      { "id": "1046", "code": "EXP-1046", "destination": "Zaragoza",
+        "units": 24, "status": "pending" }
+    ] }
+  Estados posibles: pending, ready, dispatched.
+
+POST /api/shipments
+  Content-Type: application/json
+  Cuerpo: { "destination": "Bilbao", "units": 18 }
+  Respuesta 201: { "shipment": { ... } }
+  La API asigna id, código y estado pending.
+  Respuesta 400: { "message": "..." } si el JSON o los datos son inválidos.
+
+La API simula una espera de 450 ms en GET. Puedes bloquear la petición a
+/api/shipments desde DevTools para comprobar el error y, al desbloquearla,
+probar el botón de reintento. El GET también acepta ?scenario=empty (200 con
+lista vacía) y ?scenario=error (503) para simular respuestas al desarrollar.
+El alta se conserva en memoria mientras se ejecuta el proceso local.
+
+CRITERIOS DE REVISIÓN
+
+- Funciona el recorrido consultar → filtrar → validar → registrar.
+- Los estados de carga, error y vacío se distinguen.
+- El código es legible y la interfaz es usable con teclado y en móvil.
+- Los tests comprueban comportamiento visible y el envío del formulario.
+
+Referencias del simulacro
+Oferta: https://www.linkedin.com/jobs/view/4493771615/
+Contexto: https://www.mecalux.es/casos-practicos/tb-group-almacen-digital
